@@ -140,10 +140,19 @@ export function useQuotations() {
       const full = await fetchQuotationWithItems(quotationId);
 
       // Generate invoice number
-      const { data: existingInvoices } = await (supabase as any).from('invoices').select('id');
       const year = new Date().getFullYear();
-      const count = (existingInvoices?.length || 0) + 1;
-      const invoice_number = `INV-${year}-${String(count).padStart(3, '0')}`;
+      const { data: existingInvoices } = await (supabase as any)
+        .from('invoices')
+        .select('invoice_number')
+        .like('invoice_number', `INV-${year}-%`);
+      const taken = new Set((existingInvoices || []).map((r: any) => r.invoice_number));
+      let next = 1;
+      for (const r of existingInvoices || []) {
+        const n = parseInt(String(r.invoice_number).split('-').pop() || '0', 10);
+        if (!isNaN(n) && n >= next) next = n + 1;
+      }
+      let invoice_number = `INV-${year}-${String(next).padStart(3, '0')}`;
+      while (taken.has(invoice_number)) invoice_number = `INV-${year}-${String(++next).padStart(3, '0')}`;
 
       const today = new Date().toISOString().split('T')[0];
       const due = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
