@@ -39,3 +39,7 @@
 
 ## Notes
 - Git: cannot run stateful git commands (branch/commit) per environment rules — changes applied directly; noted to user.
+
+## Invoice PDF total correction
+- [x] Prevent invoice and quotation rows/totals from overflowing the page.
+- [x] Verify the attached invoice's KES 49,500.00 total and multi-page exports with regression tests and visual PDF inspection; admin download click remains unverified without a signed-in session.

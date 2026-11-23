@@ -6,3 +6,4 @@
 - R3F/postprocessing/drei elements not in lovable-tagger's skip list (e.g. EffectComposer, Bloom, MeshDistortMaterial) must be created with `createElement`, not JSX. Why: the dev tagger injects `data-lov-*` props that crash three's applyProps.
 - 3D scene lives in `src/components/three/`, lazy-loaded, with device/reduced-motion/WebGL fallbacks; the canvas is decorative (aria-hidden, pointer-events none). Why: performance and accessibility.
 - FUNCTIONALITY.md is the regression contract for the redesign; keep forms, endpoints and data shapes unchanged.
+- Invoice and quotation PDF exports share `billingPdfLayout` for paginated items and totals; reserve space before drawing totals. Why: long documents must not hide amounts beyond the page edge.

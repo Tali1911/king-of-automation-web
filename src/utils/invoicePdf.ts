@@ -1,4 +1,5 @@
 import jsPDF from 'jspdf';
+import { renderBillingItemsAndTotals } from './billingPdfLayout';
 import type { Invoice } from '@/hooks/useInvoices';
 
 const NAVY: [number, number, number] = [10, 36, 99];
@@ -6,11 +7,6 @@ const DARK: [number, number, number] = [30, 30, 30];
 const GRAY: [number, number, number] = [100, 100, 100];
 const LIGHT_GRAY: [number, number, number] = [200, 200, 200];
 const WHITE: [number, number, number] = [255, 255, 255];
-const TABLE_BG: [number, number, number] = [245, 247, 250];
-
-function formatCurrency(amount: number, currency: string) {
-  return `${currency} ${amount.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
 
 export function generateInvoicePdf(invoice: Invoice): jsPDF {
   const doc = new jsPDF('p', 'mm', 'a4');
@@ -134,74 +130,7 @@ export function generateInvoicePdf(invoice: Invoice): jsPDF {
   doc.text('SERVICES & DELIVERABLES', margin, y);
   y += 5;
 
-  // Table header
-  doc.setFillColor(...NAVY);
-  doc.rect(margin, y, contentWidth, 7, 'F');
-  doc.setFontSize(7);
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(...WHITE);
-  doc.text('DESCRIPTION', margin + 3, y + 5);
-  doc.text('QTY', margin + contentWidth * 0.6, y + 5);
-  doc.text('UNIT PRICE', margin + contentWidth * 0.72, y + 5);
-  doc.text('AMOUNT', margin + contentWidth - 3, y + 5, { align: 'right' });
-
-  y += 7;
-
-  const items = invoice.items || [];
-  items.forEach((item, index) => {
-    if (index % 2 === 0) {
-      doc.setFillColor(...TABLE_BG);
-      doc.rect(margin, y, contentWidth, 10, 'F');
-    }
-
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor(...DARK);
-    doc.setFontSize(7);
-    doc.text(item.description, margin + 3, y + 4);
-
-    if (item.details) {
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(6);
-      doc.setTextColor(...GRAY);
-      doc.text(item.details.substring(0, 80), margin + 3, y + 8);
-    }
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(7);
-    doc.setTextColor(...DARK);
-    doc.text(String(item.qty), margin + contentWidth * 0.6, y + 4);
-    doc.text(formatCurrency(item.unit_price, invoice.currency), margin + contentWidth * 0.72, y + 4);
-    doc.text(formatCurrency(item.qty * item.unit_price, invoice.currency), margin + contentWidth - 3, y + 4, { align: 'right' });
-
-    y += 10;
-  });
-
-  y += 4;
-
-  // Subtotal & Total
-  const totalAmount = items.reduce((sum, item) => sum + item.qty * item.unit_price, 0);
-
-  doc.setDrawColor(...LIGHT_GRAY);
-  doc.line(margin + contentWidth * 0.6, y, pageWidth - margin, y);
-  y += 5;
-
-  doc.setFontSize(8);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(...GRAY);
-  doc.text('Subtotal', margin + contentWidth * 0.6, y);
-  doc.setTextColor(...DARK);
-  doc.text(formatCurrency(totalAmount, invoice.currency), pageWidth - margin, y, { align: 'right' });
-
-  y += 8;
-  doc.setFillColor(...NAVY);
-  doc.rect(margin + contentWidth * 0.55, y - 4, contentWidth * 0.45, 9, 'F');
-  doc.setFontSize(10);
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(...WHITE);
-  doc.text('TOTAL DUE', margin + contentWidth * 0.58, y + 2);
-  doc.text(formatCurrency(totalAmount, invoice.currency), pageWidth - margin - 3, y + 2, { align: 'right' });
-
-  y += 16;
+  y = renderBillingItemsAndTotals(doc, invoice.items || [], invoice.currency, y, 'TOTAL DUE');
 
   // ─── NOTES & PAYMENT ───
   if (y > 240) {
