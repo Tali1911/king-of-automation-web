@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { ACCOUNTING_LINE_ITEMS_QUERY_KEY } from '@/utils/accountingSummary';
 
 export interface QuotationItem {
   id?: string;
@@ -34,7 +35,7 @@ export function useQuotations() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: quotations = [], isLoading } = useQuery({
+  const { data: quotations = [], isLoading, isError, error } = useQuery({
     queryKey: ['quotations'],
     queryFn: async () => {
       const { data, error } = await (supabase as any)
@@ -82,6 +83,7 @@ export function useQuotations() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['quotations'] });
+      queryClient.invalidateQueries({ queryKey: ACCOUNTING_LINE_ITEMS_QUERY_KEY });
       toast({ title: 'Quotation created successfully' });
     },
     onError: (error: Error) => {
@@ -114,6 +116,7 @@ export function useQuotations() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['quotations'] });
+      queryClient.invalidateQueries({ queryKey: ACCOUNTING_LINE_ITEMS_QUERY_KEY });
       toast({ title: 'Quotation updated successfully' });
     },
     onError: (error: Error) => {
@@ -128,6 +131,7 @@ export function useQuotations() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['quotations'] });
+      queryClient.invalidateQueries({ queryKey: ACCOUNTING_LINE_ITEMS_QUERY_KEY });
       toast({ title: 'Quotation deleted successfully' });
     },
     onError: (error: Error) => {
@@ -198,6 +202,7 @@ export function useQuotations() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['quotations'] });
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
+      queryClient.invalidateQueries({ queryKey: ACCOUNTING_LINE_ITEMS_QUERY_KEY });
       toast({ title: 'Converted to invoice', description: 'A new invoice has been created from this quotation.' });
     },
     onError: (error: Error) => {
@@ -214,6 +219,8 @@ export function useQuotations() {
   return {
     quotations,
     isLoading,
+    isError,
+    error,
     createQuotation,
     updateQuotation,
     deleteQuotation,

@@ -7,6 +7,7 @@ import { MediaLibraryTab } from '@/components/admin/MediaLibraryTab';
 import { PortfolioProjectsTab } from '@/components/admin/PortfolioProjectsTab';
 import { InvoicesTab } from '@/components/admin/InvoicesTab';
 import { QuotationsTab } from '@/components/admin/QuotationsTab';
+import { AccountingTab } from '@/components/admin/AccountingTab';
 import { TeamMembersTab } from '@/components/admin/TeamMembersTab';
 
 export default function AdminContentPage() {
@@ -35,6 +36,7 @@ export default function AdminContentPage() {
             <TabsTrigger value="team">Team</TabsTrigger>
             <TabsTrigger value="quotations">Quotations</TabsTrigger>
             <TabsTrigger value="invoices">Invoices</TabsTrigger>
+            <TabsTrigger value="accounting">Accounting</TabsTrigger>
           </TabsList>
 
           <TabsContent value="pages">
@@ -63,6 +65,13 @@ export default function AdminContentPage() {
 
           <TabsContent value="invoices">
             <InvoicesTab />
+          </TabsContent>
+
+          <TabsContent value="accounting">
+            <AccountingTab
+              onViewInvoices={() => setActiveTab('invoices')}
+              onViewQuotations={() => setActiveTab('quotations')}
+            />
           </TabsContent>
         </Tabs>
       </div>

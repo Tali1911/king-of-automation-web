@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { ACCOUNTING_LINE_ITEMS_QUERY_KEY } from '@/utils/accountingSummary';
 
 export interface InvoiceItem {
   id?: string;
@@ -34,7 +35,7 @@ export function useInvoices() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: invoices = [], isLoading } = useQuery({
+  const { data: invoices = [], isLoading, isError, error } = useQuery({
     queryKey: ['invoices'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -85,6 +86,7 @@ export function useInvoices() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
+      queryClient.invalidateQueries({ queryKey: ACCOUNTING_LINE_ITEMS_QUERY_KEY });
       toast({ title: 'Invoice created successfully' });
     },
     onError: (error: Error) => {
@@ -121,6 +123,7 @@ export function useInvoices() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
+      queryClient.invalidateQueries({ queryKey: ACCOUNTING_LINE_ITEMS_QUERY_KEY });
       toast({ title: 'Invoice updated successfully' });
     },
     onError: (error: Error) => {
@@ -135,6 +138,7 @@ export function useInvoices() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
+      queryClient.invalidateQueries({ queryKey: ACCOUNTING_LINE_ITEMS_QUERY_KEY });
       toast({ title: 'Invoice deleted successfully' });
     },
     onError: (error: Error) => {
@@ -152,6 +156,7 @@ export function useInvoices() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
+      queryClient.invalidateQueries({ queryKey: ACCOUNTING_LINE_ITEMS_QUERY_KEY });
       toast({ title: 'Status updated' });
     },
   });
@@ -165,6 +170,8 @@ export function useInvoices() {
   return {
     invoices,
     isLoading,
+    isError,
+    error,
     createInvoice,
     updateInvoice,
     deleteInvoice,
