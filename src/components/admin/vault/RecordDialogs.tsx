@@ -45,7 +45,7 @@ export function ClientDialog({ open, onOpenChange, client, onSave }: ClientProps
   };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
         <form onSubmit={submit} className="space-y-4">
           <DialogHeader><DialogTitle>{draft.id ? 'Edit client' : 'Add client'}</DialogTitle></DialogHeader>
           <TextField id="vc-name" label="Client / company name" value={draft.name} onChange={set('name')} required />
@@ -81,7 +81,7 @@ export function ProjectDialog({ open, onOpenChange, project, onSave }: ProjectPr
   };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
         <form onSubmit={submit} className="space-y-4">
           <DialogHeader><DialogTitle>{draft.id ? 'Edit project' : 'Add project'}</DialogTitle></DialogHeader>
           <TextField id="vp-name" label="Project name" value={draft.name} onChange={set('name')} required />

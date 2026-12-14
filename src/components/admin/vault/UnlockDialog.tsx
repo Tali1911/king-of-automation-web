@@ -58,7 +58,7 @@ export function UnlockDialog({ open, onOpenChange, settings, onCreateSettings, o
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
         <form onSubmit={submit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>{isSetup ? 'Create vault passphrase' : 'Unlock vault'}</DialogTitle>
