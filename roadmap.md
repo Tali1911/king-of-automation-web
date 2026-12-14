@@ -50,4 +50,5 @@
 
 ## Client Vault
 - [x] Admin-only Client Vault tab (clients, projects, encrypted credentials, search, copy as .env), incl. email providers like Zoho
+- [x] Import from Portfolio button pre-fills vault from portfolio projects
 - [ ] Vault tables created in the database (waits on the user running the Client Vault SQL)

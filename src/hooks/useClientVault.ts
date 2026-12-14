@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import type { EncryptedValue } from '@/utils/vaultCrypto';
+import { planPortfolioImport } from '@/utils/vaultPortfolioImport';
 
 export type VaultProjectStatus = 'active' | 'maintenance' | 'archived';
 
@@ -118,7 +119,37 @@ export function useClientVault() {
     onError,
   });
 
+  const importPortfolio = useMutation({
+    mutationFn: async () => {
+      const [pf, existing] = await Promise.all([
+        db.from('portfolio_projects').select('title, live_url, github_url, technologies').order('display_order'),
+        db.from('vault_projects').select('name'),
+      ]);
+      if (pf.error) throw pf.error;
+      if (existing.error) throw existing.error;
+      const { drafts, skipped } = planPortfolioImport(pf.data || [], (existing.data || []).map((r: any) => r.name));
+      for (const d of drafts) {
+        const c = await db.from('vault_clients').insert(d.client).select('id').single();
+        if (c.error) throw c.error;
+        const pr = await db.from('vault_projects').insert({ ...d.project, client_id: c.data.id }).select('id').single();
+        if (pr.error) throw pr.error;
+        const cr = await db.from('vault_credentials').insert(d.credentials.map((x) => ({ ...x, project_id: pr.data.id })));
+        if (cr.error) throw cr.error;
+      }
+      return { added: drafts.length, skipped };
+    },
+    onSuccess: ({ added, skipped }) => {
+      qc.invalidateQueries({ queryKey: KEY });
+      toast({ title: `Imported ${added} project${added === 1 ? '' : 's'}`, description: skipped ? `${skipped} already in the vault were skipped.` : undefined });
+    },
+    onError: (e: any) => {
+      qc.invalidateQueries({ queryKey: KEY });
+      onError(e);
+    },
+  });
+
   return {
+    importPortfolio,
     clients: vault.data?.clients ?? [],
     projects: vault.data?.projects ?? [],
     credentials: vault.data?.credentials ?? [],

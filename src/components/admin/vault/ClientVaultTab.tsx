@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ExternalLink, FileCode, Loader2, Lock, LockOpen, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { Download, ExternalLink, FileCode, Loader2, Lock, LockOpen, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -30,7 +30,7 @@ const statusStyle: Record<string, string> = {
 
 export function ClientVaultTab() {
   const { toast } = useToast();
-  const { clients, projects, credentials, settings, isLoading, isError, error, save, remove, initSettings } = useClientVault();
+  const { clients, projects, credentials, settings, isLoading, isError, error, save, remove, initSettings, importPortfolio } = useClientVault();
   const [params, setParams] = useSearchParams();
   const query = params.get('vault_q') ?? '';
   const [vaultKey, setVaultKey] = useState<CryptoKey | null>(null);
@@ -128,6 +128,9 @@ export function ClientVaultTab() {
           ) : (
             <Button variant="outline" onClick={() => setUnlockOpen(true)}><Lock className="h-4 w-4 mr-2" />{settings ? 'Unlock vault' : 'Set up passphrase'}</Button>
           )}
+          <Button variant="outline" disabled={importPortfolio.isPending} onClick={() => requireUnlock(() => importPortfolio.mutate())}>
+            {importPortfolio.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}Import from Portfolio
+          </Button>
           <Button onClick={() => setClientEdit({})}><Plus className="h-4 w-4 mr-2" />Add client</Button>
         </div>
       </div>
