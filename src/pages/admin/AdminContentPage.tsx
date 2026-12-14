@@ -9,6 +9,7 @@ import { InvoicesTab } from '@/components/admin/InvoicesTab';
 import { QuotationsTab } from '@/components/admin/QuotationsTab';
 import { AccountingTab } from '@/components/admin/AccountingTab';
 import { TeamMembersTab } from '@/components/admin/TeamMembersTab';
+import { ClientVaultTab } from '@/components/admin/vault/ClientVaultTab';
 
 export default function AdminContentPage() {
   const [activeTab, setActiveTab] = useState('pages');
@@ -28,7 +29,7 @@ export default function AdminContentPage() {
 
         {/* Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList>
+          <TabsList className="flex-wrap h-auto">
             <TabsTrigger value="pages">Pages</TabsTrigger>
             <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
             <TabsTrigger value="blog">Blog Posts</TabsTrigger>
@@ -37,6 +38,7 @@ export default function AdminContentPage() {
             <TabsTrigger value="quotations">Quotations</TabsTrigger>
             <TabsTrigger value="invoices">Invoices</TabsTrigger>
             <TabsTrigger value="accounting">Accounting</TabsTrigger>
+            <TabsTrigger value="vault">Client Vault</TabsTrigger>
           </TabsList>
 
           <TabsContent value="pages">
@@ -72,6 +74,10 @@ export default function AdminContentPage() {
               onViewInvoices={() => setActiveTab('invoices')}
               onViewQuotations={() => setActiveTab('quotations')}
             />
+          </TabsContent>
+
+          <TabsContent value="vault">
+            <ClientVaultTab />
           </TabsContent>
         </Tabs>
       </div>

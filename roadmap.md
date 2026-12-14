@@ -47,3 +47,7 @@
 ## Accounting overview
 - [x] Add an Accounting tab under Content Management with currency-separated invoice revenue, receivables, and quotation estimates.
 - [x] Calculate totals from saved line items, keep accepted quotations separate from invoiced revenue, and verify summary rules with tests.
+
+## Client Vault
+- [x] Admin-only Client Vault tab (clients, projects, encrypted credentials, search, copy as .env), incl. email providers like Zoho
+- [ ] Vault tables created in the database (waits on the user running the Client Vault SQL)

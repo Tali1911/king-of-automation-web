@@ -8,3 +8,5 @@
 - FUNCTIONALITY.md is the regression contract for the redesign; keep forms, endpoints and data shapes unchanged.
 - Invoice and quotation PDF exports share `billingPdfLayout` for paginated items and totals; reserve space before drawing totals. Why: long documents must not hide amounts beyond the page edge.
 - Accounting summaries live in `src/utils/accountingSummary.ts` and use document line items as the amount source; keep currencies grouped and accepted quotes separate from invoice revenue. Why: invoices do not store a header total and converted quotes must not be double-counted.
+- Client Vault (`src/components/admin/vault/`) encrypts secret field values in the browser (`src/utils/vaultCrypto.ts`, AES-GCM + PBKDF2 passphrase) before saving; never store or log plaintext secrets or the passphrase. Why: the tables hold client credentials, so a database leak alone must not expose them.
+- Vault service types and starter fields live only in `vault/servicePresets.ts`. Why: adding a provider (e.g. Zoho) is a one-place change.
