@@ -85,3 +85,33 @@ describe('accounting summaries', () => {
     ]);
   });
 });
+describe('monthly invoice chart totals', () => {
+  test('splits paid and outstanding per month for the chosen currency over the last 12 months', async () => {
+    const { buildMonthlyInvoiceTotals } = await import('./accountingSummary');
+    const months = buildMonthlyInvoiceTotals(
+      [
+        { id: 'a', status: 'paid', currency: 'KES', date_issued: '2026-12-02' },
+        { id: 'b', status: 'unpaid', currency: 'KES', date_issued: '2026-12-10' },
+        { id: 'c', status: 'overdue', currency: 'KES', date_issued: '2026-03-05' },
+        { id: 'd', status: 'cancelled', currency: 'KES', date_issued: '2026-12-11' },
+        { id: 'e', status: 'paid', currency: 'USD', date_issued: '2026-12-11' },
+        { id: 'f', status: 'paid', currency: 'KES', date_issued: '2025-12-20' },
+      ],
+      [
+        { invoice_id: 'a', qty: 2, unit_price: 100 },
+        { invoice_id: 'b', qty: 1, unit_price: 50 },
+        { invoice_id: 'c', qty: 1, unit_price: 70 },
+        { invoice_id: 'd', qty: 1, unit_price: 999 },
+        { invoice_id: 'e', qty: 1, unit_price: 5 },
+        { invoice_id: 'f', qty: 1, unit_price: 40 },
+      ],
+      'KES',
+      new Date(2026, 11, 14),
+    );
+    assert.equal(months.length, 12);
+    assert.equal(months[0].month, '2026-01');
+    assert.deepEqual(months[11], { month: '2026-12', label: 'Dec 2026', paid: 200, outstanding: 50 });
+    assert.equal(months.find(m => m.month === '2026-03')?.outstanding, 70);
+    assert.equal(months.reduce((s, m) => s + m.paid, 0), 200);
+  });
+});

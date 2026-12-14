@@ -6,6 +6,8 @@
 
 @layer base {
   :root {
+    --accounting-paid: 222.47 81.65% 21.37%; /* #0A2463 */
+    --accounting-outstanding: 32 95% 52%;
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
 

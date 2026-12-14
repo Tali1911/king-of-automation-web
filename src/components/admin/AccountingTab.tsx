@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CheckCircle2, Clock3, DollarSign, FileText, TrendingDown, TrendingUp } from 'lucide-react';
 import { useAccountingSummary } from '@/hooks/useAccountingSummary';
+import { MonthlyInvoiceChart } from '@/components/admin/MonthlyInvoiceChart';
 import type { CurrencyAccountingSummary } from '@/utils/accountingSummary';
 
 interface AccountingTabProps {
@@ -88,7 +89,7 @@ function CurrencySection({ summary }: { summary: CurrencyAccountingSummary }) {
 }
 
 export function AccountingTab({ onViewInvoices, onViewQuotations }: AccountingTabProps) {
-  const { byCurrency, activity, invoiceCount, quotationCount, isLoading, isError, error, refetch } = useAccountingSummary();
+  const { byCurrency, activity, invoices, invoiceItems, invoiceCount, quotationCount, isLoading, isError, error, refetch } = useAccountingSummary();
 
   if (isLoading) {
     return <p role="status" className="py-8 text-center text-muted-foreground">Loading your accounting overview…</p>;
@@ -146,6 +147,8 @@ export function AccountingTab({ onViewInvoices, onViewQuotations }: AccountingTa
           <div className="space-y-8">
             {byCurrency.map(summary => <CurrencySection key={summary.currency} summary={summary} />)}
           </div>
+
+          <MonthlyInvoiceChart currencies={byCurrency.map(s => s.currency)} invoices={invoices} invoiceItems={invoiceItems} />
 
           <Card>
             <CardHeader>

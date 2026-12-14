@@ -157,3 +157,48 @@ export function buildAccountingSummary(
     quotationCount: quotations.length,
   };
 }
+
+export interface MonthlyInvoiceTotal {
+  month: string; // YYYY-MM
+  label: string; // e.g. "Jan 2026"
+  paid: number;
+  outstanding: number;
+}
+
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * Paid and outstanding (unpaid + overdue) invoice totals per issue month for one currency,
+ * covering the 12 months ending with the month of `now`. Cancelled invoices are excluded.
+ */
+export function buildMonthlyInvoiceTotals(
+  invoices: AccountingDocument[],
+  invoiceItems: AccountingLineItem[],
+  currency: string,
+  now: Date = new Date(),
+): MonthlyInvoiceTotal[] {
+  const totals = itemTotalsByDocument(invoiceItems, 'invoice_id');
+  const months: MonthlyInvoiceTotal[] = [];
+  for (let i = 11; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const m = d.getMonth();
+    months.push({
+      month: `${d.getFullYear()}-${String(m + 1).padStart(2, '0')}`,
+      label: `${MONTH_NAMES[m]} ${d.getFullYear()}`,
+      paid: 0,
+      outstanding: 0,
+    });
+  }
+  const byMonth = new Map(months.map(m => [m.month, m]));
+
+  for (const invoice of invoices) {
+    if (currencyOf(invoice) !== currency || !invoice.id) continue;
+    const bucket = byMonth.get((invoice.date_issued || '').slice(0, 7));
+    if (!bucket) continue;
+    const amount = totals.get(invoice.id) ?? 0;
+    if (invoice.status === 'paid') bucket.paid += amount;
+    else if (invoice.status === 'unpaid' || invoice.status === 'overdue') bucket.outstanding += amount;
+  }
+
+  return months;
+}

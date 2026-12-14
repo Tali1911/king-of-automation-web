@@ -40,6 +40,8 @@ export function useAccountingSummary() {
 
   return {
     ...summary,
+    invoices,
+    invoiceItems: lineItemsQuery.data?.invoiceItems ?? [],
     isLoading: invoicesLoading || quotationsLoading || lineItemsQuery.isLoading,
     isError: invoicesError || quotationsError || lineItemsQuery.isError,
     error: invoiceError ?? quotationError ?? lineItemsQuery.error,
